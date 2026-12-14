@@ -74,7 +74,7 @@ def main():
             file.write("\n" + ignore)
     else:
         write(".gitignore", ignore)
-    env = "APP_ENV=development\nDEBUG=true\nLOG_LEVEL=INFO\n"
+    env = "APP_ENV=development\nDEBUG=true\nLOG_LEVEL=INFO\nOLLAMA_MODEL=qwen3:1.7b\n"
     write("sample.env", env)
     write(".env", env, private=True)
     write("src/__init__.py")

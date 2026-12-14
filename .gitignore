@@ -19,3 +19,26 @@ dist/
 *.egg-info/
 *.log
 .DS_Store
+
+# Editor settings and local tooling
+.idea/
+.vscode/
+.uv-cache/
+.coverage.*
+*.swp
+*.swo
+
+# Web downloads and generated visuals
+/outputs/
+/images/
+/notebooks/images/
+
+# The graph uses the generated title as a Markdown filename in the working directory.
+/*.md
+/notebooks/*.md
+!README.md
+!AGENTS.md
+!CONTRIBUTING.md
+!CHANGELOG.md
+!SECURITY.md
+!CODE_OF_CONDUCT.md

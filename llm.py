@@ -3,6 +3,7 @@
 import os
 
 from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import BaseMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
 
@@ -53,13 +54,22 @@ MODELS = {
         "scaledown/toolcall:free",
         "~recursive/flint-latest:free",
     ),
-    "ollama": ("llama3.2:3b", "qwen3.5:4b"),
+    "ollama": ("llama3.2:3b", "qwen3.5:4b", "qwen3:1.7b"),
 }
 
 
-def get_llm(provider: str, model: str) -> BaseChatModel:
+def section_markdown(message: BaseMessage) -> str:
+    """Extract the worker's Markdown from plain text or LangChain content blocks."""
+    markdown = message.text.strip()
+    if not markdown:
+        raise ValueError("The writing model returned no text for the section.")
+    return markdown
+
+
+def get_llm(provider: str = "ollama", model: str | None = None) -> BaseChatModel:
     """Build a chat client for an exact model ID in the provider's catalogue.
 
+    With no arguments, use OLLAMA_MODEL or fall back to qwen3:1.7b.
     For example, get_llm("groq", "allam-2-7b") reads GROQ_API_KEY.
     Gemini reads GOOGLE_API_KEY, and OpenRouter reads OPENROUTER_API_KEY.
     Ollama connects to OLLAMA_BASE_URL or the local server on port 11434.
@@ -69,6 +79,8 @@ def get_llm(provider: str, model: str) -> BaseChatModel:
         raise ValueError(
             f"Unknown provider {provider!r}. Choose from {', '.join(MODELS)}."
         )
+    if provider == "ollama" and model is None:
+        model = os.getenv("OLLAMA_MODEL") or "qwen3:1.7b"
     if model not in MODELS[provider]:
         raise ValueError(
             f"Unknown model {model!r} for {provider}. Choose from {', '.join(MODELS[provider])}."
@@ -82,7 +94,13 @@ def get_llm(provider: str, model: str) -> BaseChatModel:
         if ChatOllama is None:
             raise ImportError("Install langchain-ollama to use Ollama.")
         return ChatOllama(
-            model=model, base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+            model=model,
+            temperature=0,
+            num_ctx=4096,
+            num_predict=1024,
+            keep_alive="2m",
+            reasoning=False,
+            base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
         )
 
     # OpenRouter uses the OpenAI chat protocol with its own endpoint and key.
